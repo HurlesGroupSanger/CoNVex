@@ -329,22 +329,11 @@ sub generate_features
     $self->wait;
     $self->set_limits(memory=>undef);
 
-    # convention used by features.dG-Tm/in.fa reference: chr1 vs 1
-    my $regions = $$self{regions};
-    my $chr_prefix = '';
-    my $fst_line = (`head $$self{outdir}/features.dG-Tm/in.fa`)[0];
-    if ( $fst_line=~/^>(chr)/i )
-    {
-        $chr_prefix = $1;
-        $regions = "$$self{regions}.chr";
-        $self->cmd(qq[cat $$self{regions} | sed 's,^,$chr_prefix,' > $regions]);
-    }
-
     print STDERR "CLASSPATH=".$ENV{CLASSPATH}."\n";
     my $n = scalar @chunks;
     $cmd =
         qq[java Hybridization -unafold_file_prefix $$self{outdir}/features.dG-Tm/out. ] .
-        qq[ -regions_file $regions -input_fasta_file $$self{outdir}/features.dG-Tm/in.fa -file_count $n -probe_length $$self{probe_len}] .
+        qq[ -regions_file $$self{regions} -input_fasta_file $$self{outdir}/features.dG-Tm/in.fa -file_count $n -probe_length $$self{probe_len}] .
         qq[ && touch $$self{outdir}/regions_dGTm.done];
     $self->spawn('run_cmd',"$$self{outdir}/regions_dGTm.done",$cmd);
     $self->wait;

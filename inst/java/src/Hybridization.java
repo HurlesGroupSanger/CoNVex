@@ -52,7 +52,7 @@ public class Hybridization {
         String output_regions = regions_file.substring(0, regions_file.lastIndexOf(".")) + "_dGTm.txt";
 
         BufferedReader br = null;
-        Pattern p = Pattern.compile("^([\\dXYMT]+)\\t(\\d+)\\t(\\d+).*"); // chr, start, end
+        Pattern p = Pattern.compile("^(?:chr)?([\\dXYMT]+)\\t(\\d+)\\t(\\d+).*"); // chr, start, end
         Matcher m = null;
 
         int count = 0, count1 = 0;
@@ -80,10 +80,12 @@ public class Hybridization {
                     //      Calculating for chrX:130409162-130409481-rna and chrX:130409162-130409481, t = 65
                     //      Calculating for chrX:130411248-130411625-rna and chrX:130411248-130411625, t = 65
                     // Create a hash of numeric keys that map to regions, e.g.
-                    //      0 .. chr1:65465-65673
-                    //      1 .. chr1:68937-70108
+                    //      0 .. 1:65465-65673
+                    //      1 .. 1:68937-70108
+                    // Note we remove the 'chr' prefix when present
 
-                    hm1.put("" + count, s.substring(s.indexOf("for") + 4, s.lastIndexOf("-rna")));
+                    String region = s.substring(s.indexOf("for") + 4, s.lastIndexOf("-rna")).replaceFirst("(?i)^chr", "");
+                    hm1.put("" + count, region);
                     ++count;
 
                 } else {
@@ -97,8 +99,8 @@ public class Hybridization {
                         //      -276.3  -2755.1 -7330.4 101.4
                         //      -290.5  -2817.5 -7472.9 102.6
                         // Create a hash of regions to these values, e.g.
-                        //      chr1:65465-65673  .. -276.3  -2755.1 -7330.4 101.4
-                        //      chr1:68937-70108  .. -290.5  -2817.5 -7472.9 102.6
+                        //      1:65465-65673  .. -276.3  -2755.1 -7330.4 101.4
+                        //      1:68937-70108  .. -290.5  -2817.5 -7472.9 102.6
 
                         hm.put(hm1.get("" + count1), s);
                         ++count1;
@@ -124,7 +126,7 @@ public class Hybridization {
 
             if (s.contains(">")) {
                 String[] fastatitle = s.split("\\s+");
-                s1 = hm.get(fastatitle[0].substring(1).trim());
+                s1 = hm.get(fastatitle[0].substring(1).trim().replaceFirst("(?)^chr",""));
                 String[] unafold_output = s1.split("\t");
                 dGTm = tab + "dG=" + unafold_output[0] + tab + "Tm=" + unafold_output[3];
                 s += dGTm;
