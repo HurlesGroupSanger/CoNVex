@@ -76,6 +76,13 @@ public class Hybridization {
 
                 if (s.contains("Calculating")) {
 
+                    // The parsed input lines look like
+                    //      Calculating for chrX:130409162-130409481-rna and chrX:130409162-130409481, t = 65
+                    //      Calculating for chrX:130411248-130411625-rna and chrX:130411248-130411625, t = 65
+                    // Create a hash of numeric keys that map to regions, e.g.
+                    //      0 .. chr1:65465-65673
+                    //      1 .. chr1:68937-70108
+
                     hm1.put("" + count, s.substring(s.indexOf("for") + 4, s.lastIndexOf("-rna")));
                     ++count;
 
@@ -84,6 +91,15 @@ public class Hybridization {
                         closegate = true;
                     }
                     if (!closegate && !s.contains("dG\tdH")) {
+
+                        // This parses the rest of the output, the actual values. Here we need the hash hm1
+                        // to assign the line number to region. The input lines now look like
+                        //      -276.3  -2755.1 -7330.4 101.4
+                        //      -290.5  -2817.5 -7472.9 102.6
+                        // Create a hash of regions to these values, e.g.
+                        //      chr1:65465-65673  .. -276.3  -2755.1 -7330.4 101.4
+                        //      chr1:68937-70108  .. -290.5  -2817.5 -7472.9 102.6
+
                         hm.put(hm1.get("" + count1), s);
                         ++count1;
                     }
@@ -124,7 +140,7 @@ public class Hybridization {
 
         int len = 0, probe_length = Integer.parseInt(pl);
         double dGnorm = 0;
-        
+
         while ((s = br1.readLine()) != null) {
 
             m = p.matcher(s);
@@ -134,9 +150,13 @@ public class Hybridization {
                 chr = m.group(1);
                 start = Integer.parseInt(m.group(2));
                 end = Integer.parseInt(m.group(3));
-                s1 = hm.get(chr + ":" + start + ":" + end);
+                s1 = hm.get(chr + ":" + start + "-" + end);
+                if ( s1==null )
+                    throw new Exception(
+                        "\n\n\tCould not match the region: "+chr + ":" + start + "-" + end+"."+
+                        "\n\tNote that the most common problem is the inconsistent use of the 'chr' prefix.\n");
                 len = end-start;
-                
+
                 String[] unafold_output = s1.split("\t");
                 dGnorm = Double.parseDouble(unafold_output[0])/(double)Math.floor(len/probe_length); // norm-dG = rawdG/#probes (approx)
                 dGnorm = Math.round(dGnorm*10.0)/10.0;

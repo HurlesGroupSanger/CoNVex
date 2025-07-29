@@ -1,0 +1,7 @@
+#!/bin/bash
+
+export SINGULARITYENV_TZ="UTC";
+dir="$(/usr/bin/dirname "$0")";
+
+/software/singularity/3.11.4/bin/singularity run --bind /lustre,/nfs "$dir/unafold.sif" "$@";
+
