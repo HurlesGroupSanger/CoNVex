@@ -32,7 +32,7 @@ sub new
 
     $$self{verbose}     = 1;
     $$self{java}        = 'java';
-    $$self{convex}      = '/path/to/convex-pipeline/inst';
+    $$self{convex}      = '/path/to/convex-git-clone';
     $$self{rscript}     = 'Rscript';
     $$self{samtools}    = 'samtools';
     $$self{fa_ref}      = 'ref.fa';
@@ -96,7 +96,7 @@ sub parse_args
     if ( !exists($$self{bam_sex}) ) { $self->throw("Expected the -b option."); }
     if ( !exists($$self{baits}) ) { $self->throw("Expected the -r option."); }
 
-    my @jar = glob("$$self{convex}/java/lib/*.jar");
+    my @jar = glob("$$self{convex}/inst/java/lib/*.jar");
     if ( !@jar ) { $self->throw("No CoNVex jar files found: $$self{convex}/java/lib/*.jar\n"); }
     if ( exists($ENV{CLASSPATH}) ) { $ENV{CLASSPATH} .= ':'; }
     $ENV{CLASSPATH} .= join(':',@jar);
@@ -263,7 +263,7 @@ sub convex_exe
     open(my $fh,'>',$script) or $self->throw("$script: $!");
     print $fh qq[
 
-        CONVEX_PATH="$$self{convex}/src/CoNVex/R"
+        CONVEX_PATH="$$self{convex}/R"
 
         # include convex sources
         for (nm in list.files(CONVEX_PATH, pattern = "\\\\.[RrSsQq]\$", recursive = FALSE))
