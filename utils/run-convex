@@ -552,12 +552,12 @@ sub call_cnvs
             "$$job{bname}",
             "$$self{centromeres}",
             ".",
-            "$$self{convex}/build/convex-1.0/Rlib/CoNVex/exec/swa_lin64");
+            "$$self{convex}/exec/swa_lin64");
         write.table(calls, file="cnv-calls.txt", sep="\\t", row.names=F, quote=F)
     ];
     $self->convex_exe("$dir/cnv.r",$cmd);
 
-    $self->cmd(qq[bgzip $dir/log2r_gam.txt && tabix -s1 -b2 -e3 $dir/log2r_gam.txt.gz]);
+    $self->cmd(qq[bgzip -f $dir/log2r_gam.txt && tabix -S1 -s1 -b2 -e3 $dir/log2r_gam.txt.gz]);
     rename($dir,$outdir) or $self->throw("rename $dir $outdir: $!");
 }
 
