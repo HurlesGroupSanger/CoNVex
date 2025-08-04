@@ -4,7 +4,7 @@ How to run the CONVEX pipeline
 ------------------------------
 
 1) Install the runner framework and the CoNVex pipeline
-
+```
     # Set DIR to your installation directory, here it assumes your home directory
     DIR=$HOME
 
@@ -24,13 +24,13 @@ How to run the CONVEX pipeline
     # After editing the config file, provide the +config parameter to the pipeline,
     # in addition to the options described below
     run-convex +config convex.conf ...
-
+```
 
 
 2) How to run runner pipelines in general.
 
    Best is to use the `screen` command:
-
+```
         # Open a new persistent screen called "canoes". The "-S convex" part is
         # not required, but helps when multiple screens are left in background.
         screen -S convex
@@ -46,7 +46,7 @@ How to run the CONVEX pipeline
 
         # If multiple screens are running, choose the desired one by providing the name
         screen -r convex
-
+```
 
    Documentation to the runner framework can be found here
         https://github.com/VertebrateResequencing/vr-runner/
@@ -54,7 +54,7 @@ How to run the CONVEX pipeline
 
 
 3) How to run the run-convex pipeline
-
+```
         # Create a template configuration file
         run-convex +sampleconf > convex.conf
 
@@ -63,7 +63,7 @@ How to run the CONVEX pipeline
 
         # Run the pipeline
         run-convex -o outdir/ -b bam-sex.txt +config convex.conf +loop 300 +maxjobs 300 +mail pd3
-
+```
    The meaning of the options:
 
         -o outdir
@@ -87,10 +87,10 @@ How to run the CONVEX pipeline
 
 
 4) When making changes to the java code
-
+```
         cd inst/java/src
         DIR=`realpath .`
         export CLASSPATH=$DIR/../lib/sam-1.67.jar:$DIR/../lib/args4j-2.0.12.jar:$DIR/../lib/biojava-1.7.1.jar:$DIR/psicquic-simple-client-1.5.3.jar
         mkdir -p rmme && cd rmme && javac -d . ../*.java && jar -cvf ../../lib/CoNVex.jar *.class; cd ..
-
+```
 
