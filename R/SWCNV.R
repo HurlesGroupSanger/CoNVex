@@ -5,7 +5,10 @@
 
 `SWCNV` <- function(p,tdel,tdup,dv,GAMfile,sample_id,centromere_regions_file,output_folder,sw_exec) {
 	
-	d = read.table(GAMfile); d = data.frame(seq(1,nrow(d)),d); # Read the sample EW scores
+	d = read.table(GAMfile, header=TRUE, stringsAsFactors=FALSE);
+	d = data.frame(seq(1,nrow(d)),d, stringsAsFactors=FALSE); # Read the sample EW scores
+	d[,3] = as.numeric(d[,3]);
+	d[,4] = as.numeric(d[,4]);
 
 	# get Centromere Boundaries - based on the centromere regions file
 	hg_chr_gaps = read.table(file=centromere_regions_file, header=TRUE,comment.char = "");
