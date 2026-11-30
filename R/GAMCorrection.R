@@ -4,7 +4,7 @@
 ###############################################################################
 
 
-`GAMCorrection` <- function(L2Rfile,features_file,RDfile,BPfile,doNorm=0,gc_only=0) {
+`GAMCorrection` <- function(L2Rfile,features_file,RDfile,BPfile,doNorm=0,gc_only=0,autosomes_only=0) {
 	sampl2r = read.delim(file=L2Rfile, header=FALSE);
 	allXSfeat = read.delim(file=features_file, header=TRUE);
 	Reads = read.delim(file=RDfile, header=FALSE);
@@ -22,12 +22,16 @@
 		
 	# Correction
 	require(mgcv);
+	# Fit the model on autosomes only and apply it to all rows, so that sex chromosome aneuploidies do not shift autosomes
+	feat = data.frame(l2r=sampl2r$V1, gc=allXSfeat[,5], dG=allXSfeat[,6], Tm=allXSfeat[,7]);
+	fit_rows = rep(TRUE,nrow(feat)); if(autosomes_only!=0) { fit_rows = grepl("^(chr)?[0-9]+$",allXSfeat[,2]); }
 	if(gc_only==0) {
-		model = gam(sampl2r$V1 ~ s(allXSfeat[,5]) + s(allXSfeat[,6],allXSfeat[,7])) # linear correction
+		model = gam(l2r ~ s(gc) + s(dG,Tm), data=feat[fit_rows,]) # linear correction
 	} else {
-		model = gam(sampl2r$V1 ~ s(allXSfeat[,5])) # linear correction
+		model = gam(l2r ~ s(gc), data=feat[fit_rows,]) # linear correction
 	}
-	CR_MADs = data.frame(xxc_cut[,1:6],model$residual,xxc_cut$CutRanges)
+	model_resid = feat$l2r - as.numeric(predict(model, newdata=feat));
+	CR_MADs = data.frame(xxc_cut[,1:6],model_resid,xxc_cut$CutRanges)
 	names(CR_MADs) = c("RowCount","Chr","Start","End","Reads","Depths","ModelResid","CutRanges")
 	
 	xclmad = rep(0.0001,length(xcu))

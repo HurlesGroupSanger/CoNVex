@@ -3,13 +3,13 @@
 %- Also NEED an '\alias' for EACH other topic documented here.
 \title{ Change point detection using Smith-Waterman algorithm }
 \description{
-SWCNV uses pre-compiled swa_* binaries to call CNVs using the Smith-Waterman algorithm. This function acts as a wrapper for binary and extracts the calls through pipe() function.
+SWCNV uses the swa binary (exec/swa, built by running `make` in exec/; the original pre-compiled exec/swa_* binaries also work) to call CNVs using the Smith-Waterman algorithm. This function acts as a wrapper for the binary and extracts the calls from its output.
 Calls are filtered as per the tdel and tdup values (t value thresholds for CoNVex score). Returns a data frame containing deletions and duplications. This function is run for each sample
 separately (one at a time). SWCNVCall, SWCNVCallCommands act as wrappers for batch execution.
 }
 \usage{
 SWCNV(p,tdel,tdup,dv,GAMfile,sample_id,\ 
-centromere_regions_file,output_folder,sw_exec)
+centromere_regions_file,output_folder,sw_exec,sw_args="")
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
@@ -22,6 +22,7 @@ centromere_regions_file,output_folder,sw_exec)
   \item{centromere_regions_file}{ Centromere regions file downloaded from the UCSC browser. Default: hg19 build's file bundled with CoNVex }
   \item{output_folder}{	Output folder for storing CNV calls - CNVcalls subfolder is ideal }
   \item{sw_exec}{ Smith-Waterman execution binary for change point detection - works similar to SW-array for array data }
+  \item{sw_args}{ Additional options passed to sw_exec, for example "-b 0" to measure gains and losses from zero instead of from the median of each chromosome arm. See the header of exec/swa.c (default: none) }
 }
 \details{
 SWCNV is called by SWCNVCall R program available from Rbatch folder. SWCNVCallCommands creates one Unix command per sample to call CNVs.

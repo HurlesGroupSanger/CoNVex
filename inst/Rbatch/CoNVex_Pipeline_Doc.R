@@ -55,7 +55,7 @@ GAMfiles = paste(output_folder,"/L2R/GAM_",sample_ids,".dat",sep="") # ADM score
 
 # INPUT - SW array parameters - folders and output CNV calls 
 p=3; swt_del=5; swt_dup=5; dv=0.5; 
-sw_exec = paste(getLibPath(),"/CoNVex/exec/swa_lin64",sep=""); # SW-Array execution binary
+sw_exec = paste(getLibPath(),"/CoNVex/exec/swa",sep=""); # SW-Array execution binary, built by running `make` in exec/; the original binary is exec/swa_lin64
 swa_folder = paste(output_folder,"/CNVcalls",sep=""); # CNV calls will be stored in this folder; create it if it's not there already
 # system(paste("mkdir",swa_folder)); # Use this command within R or CREATE swa_folder FOLDER in the Unix prompt separately
 CNVfiles = paste(swa_folder,"/CoNVex_",sample_ids,"_p",p,"_tdel",swt_del,"_tdup",swt_dup,"_dv",dv,"_.txt",sep="") # one file per sample

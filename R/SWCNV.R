@@ -3,9 +3,10 @@
 # Author: pv1
 ###############################################################################
 
-`SWCNV` <- function(p,tdel,tdup,dv,GAMfile,sample_id,centromere_regions_file,output_folder,sw_exec) {
+`SWCNV` <- function(p,tdel,tdup,dv,GAMfile,sample_id,centromere_regions_file,output_folder,sw_exec,sw_args="") {
 	
-	d = read.table(GAMfile); d = data.frame(seq(1,nrow(d)),d); # Read the sample EW scores
+	hdr = !grepl("^[^\t]+\t[0-9]+\t", readLines(GAMfile, n=1)); # The GAM file may or may not have a header line
+	d = read.table(GAMfile, header=hdr); d = data.frame(seq(1,nrow(d)),d); # Read the sample EW scores
 
 	# get Centromere Boundaries - based on the centromere regions file
 	hg_chr_gaps = read.table(file=centromere_regions_file, header=TRUE,comment.char = "");
@@ -16,6 +17,15 @@
 	# Set the output folder
 	setwd(output_folder); # GAMfiles folder
 	
+	# Run swa on each chromosome arm, once for gains and once for losses. The default is exec/swa, see the
+	# header of exec/swa.c for its scoring and for the differences from the original exec/swa_lin64
+	sw_run = function(cmd) {
+		out = suppressWarnings(system(cmd, intern=TRUE));
+		if(!is.null(attr(out,"status"))) { stop(paste("The command failed:",cmd)); }
+		if(length(out)<2) { return(data.frame()); } # "No results to print"
+		return(read.table(text=out, header=TRUE));
+	}
+
 	#print(paste("Applying Smith-Waterman algorithm on sample ",sample_id, "with p =",p, " ....")) # Print message
 	u = unique(d[,2]); del_report = NULL; dup_report = NULL;
 	
@@ -23,9 +33,9 @@
 		
 		SE = centro_boundaries[centro_boundaries[,1]==u[c],]; 
 		for(cs in 1:nrow(SE)) { # left and right sides of centromeres separately
-			defaults = paste("-s",format(SE[cs,2],scientific=FALSE),"-e",format(SE[cs,3],scientific=FALSE),"-r 8 -p",p) # Set SW-Array command line options
-			sw_command_dup = paste(sw_exec,"-f",GAMfile,"-c",u[c],defaults,"-g 1"); sw_command_del = paste(sw_exec,"-f",GAMfile,"-c",u[c],defaults,"-g -1");
-			tmp_dup = read.table(pipe(sw_command_dup), header=TRUE); tmp_del = read.table(pipe(sw_command_del), header=TRUE);
+			defaults = paste(sw_args,"-s",format(SE[cs,2],scientific=FALSE),"-e",format(SE[cs,3],scientific=FALSE),"-r 8 -p",p) # Set SW-Array command line options
+			tmp_dup = sw_run(paste(sw_exec,"-f",GAMfile,"-c",u[c],defaults,"-g 1"));
+			tmp_del = sw_run(paste(sw_exec,"-f",GAMfile,"-c",u[c],defaults,"-g -1"));
 			
 			if(nrow(tmp_dup) > 0) {
 				tmp_dup = tmp_dup[order(tmp_dup[,2],tmp_dup[,3]),]; dup_report = data.frame(rbind(dup_report,tmp_dup));
@@ -37,12 +47,14 @@
 	} # For each chromosome
 	
 	Fdup_report = dup_report[((dup_report[,5]/(dup_report[,4])^dv)) >= tdup,]; Fdel_report = del_report[((del_report[,5]/(del_report[,4])^dv)) >= tdel,];
-	Ndups = nrow(Fdup_report); Ndels = nrow(Fdel_report); Nall = Ndups+Ndels;
+	Ndups = NROW(Fdup_report); Ndels = NROW(Fdel_report); Nall = Ndups+Ndels; # NROW: the reports are NULL when swa found nothing
 	
 	if(Nall==0) {
 		write(paste("Couldn't detect CNVs in this sample:",sample_id), stderr());
 		write("Please take a look at the sample data if this is an error (noise, quality, etc.)", stderr());
-		return(data.frame());
+		Fd_reportX = data.frame(character(0),numeric(0),numeric(0),numeric(0),numeric(0),character(0),character(0)); # Keep the header so that empty outputs can be merged
+		names(Fd_reportX) = c("chr","start","end","num_probes","convex_score","cnv_type","sample_id");
+		return(Fd_reportX);
 	} else if(Ndels==0) {
 		write(paste("Couldn't detect deletions in this sample:",sample_id), stderr());
 		write("Please take a look at the sample data if this is an error (noise, quality, etc.)", stderr());
